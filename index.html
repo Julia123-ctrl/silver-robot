@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Уголовное право: квалифицируй преступление · Игра для студентов</title>
+    <!-- Генератор QR-кода -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b2b3b 0%, #1a4a6f 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 24px 16px 60px;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #fff6e0;
+            border-radius: 48px;
+            padding: 24px 32px;
+            margin-bottom: 28px;
+            text-align: center;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            border-bottom: 6px solid #e6b422;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #1a3f2c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header p {
+            color: #2c5a7a;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .score-board {
+            background: #1e2f3c;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            display: inline-block;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 40px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+            border-left: 8px solid #e6b422;
+        }
+
+        .card h3 {
+            font-size: 1.6rem;
+            color: #1e4663;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #e6b422;
+            color: #1e2a32;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .situation {
+            background: #f4f9fe;
+            padding: 18px;
+            border-radius: 28px;
+            margin: 16px 0;
+            font-size: 1.02rem;
+            line-height: 1.45;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            background: #eef3fa;
+            border: 2px solid #cbdae6;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: #1e2f3c;
+        }
+
+        .option-btn:hover {
+            background: #e0e9f2;
+            transform: scale(1.01);
+        }
+
+        .option-btn.disabled-btn, .option-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            background: #fff8e7;
+            border-left: 5px solid #e6b422;
+            padding: 14px 18px;
+            border-radius: 24px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #e0f7e8;
+            border-left-color: #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffe6e5;
+            border-left-color: #c62828;
+        }
+
+        .next-btn {
+            background: #1a3f2c;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .next-btn:hover {
+            background: #2e5a42;
+        }
+
+        .result-card {
+            background: #1e4663;
+            color: white;
+            text-align: center;
+            padding: 32px;
+            border-radius: 48px;
+            margin-top: 20px;
+        }
+
+        .reset-btn {
+            background: #e6b422;
+            color: #1e2a32;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .qr-area {
+            background: white;
+            border-radius: 32px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .qr-placeholder {
+            display: flex;
+            justify-content: center;
+            margin: 12px 0;
+        }
+
+        footer {
+            text-align: center;
+            color: #ddd;
+            margin-top: 40px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 700px) {
+            .card { padding: 18px; }
+            .header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <h1>⚖️ Уголовное право: квалифицируй преступление</h1>
+        <p>Интерактивная игра для студентов · Выбери правильную статью / квалификацию</p>
+        <div class="score-board">🏆 Баллы: <span id="scoreValue">0</span> / <span id="totalQuestions">4</span></div>
+    </div>
+
+    <div id="gameContent">
+        <!-- Кейсы будут динамически подгружаться через JS -->
+    </div>
+
+    <div class="qr-area">
+        <h3>📲 QR-код для студентов</h3>
+        <p>Наведи камеру телефона — откроется эта же игра</p>
+        <div id="qrcode" class="qr-placeholder"></div>
+        <small>Скачайте или сфотографируйте код, чтобы поделиться ссылкой</small>
+    </div>
+    <footer>
+        ⚖️ Учебная игра по уголовному праву. Основано на реальных кейсах из практики.<br>
+        г. Чебоксары, 2025
+    </footer>
+</div>
+
+<script>
+    // ----- БАЗА КЕЙСОВ (4 ситуации) -----
+    const cases = [
+        {
+            id: 1,
+            title: "Кейс №1 · Кража в супермаркете",
+            situation: "10 мая 2025 года в супермаркете «Пятёрочка» (Чебоксары, ул. Университетская, 34А) гражданин Соколов на кассе самообслуживания отсканировал 12 товаров, но дорогой стейк стоимостью 1450 рублей положил в пакет, не проведя через сканер. Охранник остановил его на выходе. Соколов заявил: «Отвлёкся на звонок, забыл отсканировать. Я готов заплатить». Следствие квалифицировало деяние как уголовное преступление.",
+            options: [
+                { text: "Кража, ч.1 ст.158 УК РФ (уголовное наказание)", correct: true, explanation: "Верно! Несмотря на небольшую сумму, при отсутствии признаков административного правонарушения (ст.7.27 КоАП требует, чтобы ущерб был до 2500 руб., но при этом деяние должно быть мелким хищением без квалифицирующих признаков. Однако здесь установлен умысел на тайное изъятие — суды часто признают кражей даже 1000 руб., если есть прямой умысел. Ключевое — тайность и корысть. Сумма не является порогом уголовной ответственности с 2016 года (Федеральный закон №326-ФЗ). Правильная квалификация — ч.1 ст.158 УК РФ." },
+                { text: "Мелкое хищение, ст.7.27 КоАП РФ (административный штраф)", correct: false, explanation: "Неверно. Хотя сумма менее 2500 руб., ст.7.27 КоАП применяется, если нет признаков преступлений, предусмотренных ст.158-159 УК РФ. Но здесь установлен прямой умысел на кражу (действия носили тайный характер), поэтому состав уголовный. Пленум ВС РФ разъясняет: кража на сумму менее 2500 руб. может быть квалифицирована по ст.158 УК, если есть иные признаки (способ, обстановка)." },
+                { text: "Отсутствие состава преступления (гражданско-правовые отношения)", correct: false, explanation: "Неверно. Тайное изъятие чужого имущества при отсутствии права на него образует состав кражи, даже если виновный готов вернуть. Согласие оплатить после задержания не отменяет противоправности." }
+            ]
+        },
+        {
+            id: 2,
+            title: "Кейс №2 · Открытое хищение (грабёж)",
+            situation: "На остановке «Университет» в Чебоксарах подросток вырвал из рук пенсионерки сумку с продуктами на сумму 800 рублей и убежал. Был задержан через 10 минут. Ранее не судим. Свою вину признал.",
+            options: [
+                { text: "Кража, ст.158 УК РФ", correct: false, explanation: "Неверно. При грабеже хищение открытое, для потерпевшего очевидное. Здесь подросток вырвал сумку из рук — это открытое завладение, то есть грабёж." },
+                { text: "Грабёж, ч.1 ст.161 УК РФ", correct: true, explanation: "Правильно! Открытое хищение чужого имущества, совершённое без насилия — это грабёж (ст.161 УК РФ). Сумма не влияет на квалификацию, но может смягчить наказание." },
+                { text: "Разбой, ст.162 УК РФ", correct: false, explanation: "Разбой — это нападение с целью хищения с применением насилия, опасного для жизни или здоровья. Здесь насилия не было, только рывок." }
+            ]
+        },
+        {
+            id: 3,
+            title: "Кейс №3 · Причинение лёгкого вреда здоровью",
+            situation: "В баре «Старый город» (Чебоксары) двое посетителей поспорили. Один толкнул другого, тот упал и ударился головой об угол стойки. Потерпевшему диагностировано сотрясение мозга (лёгкий вред здоровью). Виновный говорит: «Я только толкнул, не хотел, чтобы он упал».",
+            options: [
+                { text: "Побои (ст.116 УК РФ)", correct: false, explanation: "Побои не повлекли последствий в виде вреда здоровью. Здесь же сотрясение — это лёгкий вред здоровью." },
+                { text: "Умышленное причинение лёгкого вреда здоровью (ст.115 УК РФ)", correct: true, explanation: "Верно! Сотрясение мозга квалифицируется как лёгкий вред здоровью (по мед. критериям). Умысел на толчок был, последствия наступили — ст.115 УК РФ." },
+                { text: "Неосторожное причинение вреда (ст.118 УК РФ)", correct: false, explanation: "Нет, потому что при неосторожном причинении вреда отсутствует умысел на насилие. Здесь же толчок — умышленное действие, хотя вред причинён по неосторожности, но закон квалифицирует как умышленное причинение лёгкого вреда (ст.115)." }
+            ]
+        },
+        {
+            id: 4,
+            title: "Кейс №4 · Мошенничество",
+            situation: "Гражданка К. продала через интернет несуществующий iPhone 15, получив предоплату 25 000 руб. от покупателя, после чего перестала выходить на связь. Покупатель обратился в полицию.",
+            options: [
+                { text: "Кража (ст.158 УК РФ)", correct: false, explanation: "Нет, при краже имущество изымается тайно. Здесь же обман —典型ное мошенничество." },
+                { text: "Мошенничество, ч.1 ст.159 УК РФ", correct: true, explanation: "Правильно. Хищение чужого имущества путём обмана или злоупотребления доверием — мошенничество (ст.159 УК РФ). Сумма 25 000 руб. превышает порог уголовной ответственности (свыше 2500 руб.)." },
+                { text: "Присвоение находки", correct: false, explanation: "Неверно. Здесь обман, а не находка." }
+            ]
+        }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let answersGiven = new Array(cases.length).fill(false);
+    let selectedOptionIndex = new Array(cases.length).fill(null);
+
+    const gameContainer = document.getElementById('gameContent');
+    const scoreSpan = document.getElementById('scoreValue');
+    const totalSpan = document.getElementById('totalQuestions');
+    totalSpan.textContent = cases.length;
+
+    function updateScoreDisplay() {
+        scoreSpan.textContent = score;
+    }
+
+    function renderCurrentCard() {
+        if (currentIndex >= cases.length) {
+            showResults();
+            return;
+        }
+
+        const c = cases[currentIndex];
+        const isAnswered = answersGiven[currentIndex];
+
+        let optionsHtml = '';
+        c.options.forEach((opt, idx) => {
+            let additionalClass = '';
+            let disabledAttr = isAnswered ? 'disabled' : '';
+            let selectedMark = (selectedOptionIndex[currentIndex] === idx) ? ' style="background:#e6b42240; border-color:#e6b422;"' : '';
+            optionsHtml += `
+                <button class="option-btn" data-opt-index="${idx}" ${disabledAttr} ${selectedMark}>
+                    ${String.fromCharCode(65+idx)}. ${opt.text}
+                </button>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (isAnswered && selectedOptionIndex[currentIndex] !== null) {
+            const selectedOpt = c.options[selectedOptionIndex[currentIndex]];
+            const isCorrect = selectedOpt.correct;
+            feedbackHtml = `
+                <div class="feedback ${isCorrect ? 'correct' : 'wrong'}">
+                    <strong>${isCorrect ? '✅ Верно!' : '❌ Неверно.'}</strong><br>
+                    ${selectedOpt.explanation}
+                </div>
+            `;
+        }
+
+        const nextButton = isAnswered ? `<button class="next-btn" id="nextBtn">➡ Следующий кейс</button>` : '';
+
+        const html = `
+            <div class="card">
+                <h3>${c.title} <span class="badge">${currentIndex+1}/${cases.length}</span></h3>
+                <div class="situation">📖 ${c.situation}</div>
+                <div class="options">
+                    ${optionsHtml}
+                </div>
+                ${feedbackHtml}
+                ${nextButton}
+            </div>
+        `;
+
+        gameContainer.innerHTML = html;
+
+        // Навесить обработчики на кнопки вариантов, если не отвечено
+        if (!isAnswered) {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (answersGiven[currentIndex]) return;
+                    const optIdx = parseInt(btn.dataset.optIndex);
+                    const selected = c.options[optIdx];
+                    selectedOptionIndex[currentIndex] = optIdx;
+                    if (selected.correct) {
+                        score++;
+                    }
+                    answersGiven[currentIndex] = true;
+                    updateScoreDisplay();
+                    renderCurrentCard();  // перерисовываем с фидбеком и кнопкой "Далее"
+                });
+            });
+        } else {
+            const nextBtn = document.getElementById('nextBtn');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    currentIndex++;
+                    renderCurrentCard();
+                });
+            }
+        }
+    }
+
+    function showResults() {
+        const maxScore = cases.length;
+        let perfectBonus = (score === maxScore) ? ' 🎉 Отлично! Вы — будущий юрист!' : ' 👨‍⚖️ Повторите статьи Особенной части.';
+        gameContainer.innerHTML = `
+            <div class="result-card">
+                <h2>🏁 Игра завершена</h2>
+                <p style="font-size: 2rem; margin: 20px 0;">${score} / ${maxScore}</p>
+                <p>${perfectBonus}</p>
+                <button class="reset-btn" id="resetGame">🔄 Пройти заново</button>
+            </div>
+        `;
+        document.getElementById('resetGame')?.addEventListener('click', () => {
+            // Сброс всех данных
+            currentIndex = 0;
+            score = 0;
+            answersGiven = new Array(cases.length).fill(false);
+            selectedOptionIndex = new Array(cases.length).fill(null);
+            updateScoreDisplay();
+            renderCurrentCard();
+        });
+    }
+
+    // Генерация QR-кода для текущего URL (чтобы студенты могли перейти)
+    function generateQR() {
+        const qrDiv = document.getElementById('qrcode');
+        if (qrDiv) {
+            qrDiv.innerHTML = ''; // очистить
+            // Используем библиотеку QRCode.js
+            new QRCode(qrDiv, {
+                text: window.location.href,
+                width: 180,
+                height: 180,
+                colorDark: "#1a3f2c",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    }
+
+    // инициализация
+    function init() {
+        renderCurrentCard();
+        generateQR();
+    }
+
+    init();
+</script>
+</body>
+</html>
